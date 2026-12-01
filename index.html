@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sol | Photography</title>
+<meta name="description" content="Photography portfolio of Sol. Gym portraits, movement, and editorial work based in West Chester, PA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0e0e;
+  --fg:#f2f0ec;
+  --muted:#8a8780;
+  --line:#262626;
+  --accent:#d4ff3a;
+  --gap:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+
+.nav{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:20px 5vw;background:rgba(14,14,14,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{font-family:Archivo,sans-serif;font-weight:900;font-size:20px;letter-spacing:.08em;text-transform:uppercase}
+.logo span{color:var(--accent)}
+.nav-links{display:flex;gap:28px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.nav-links a:hover{color:var(--fg)}
+
+.hero{padding:12vh 5vw 8vh;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:20px}
+.hero h1{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(44px,9vw,128px);line-height:.92;letter-spacing:-.02em;text-transform:uppercase}
+.hero h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1.5px var(--fg)}
+.hero p{max-width:520px;margin-top:28px;color:var(--muted);font-size:17px}
+
+.work{padding:60px 5vw 80px}
+.work-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;margin-bottom:32px}
+.work-head h2,.section-title{font-family:Archivo,sans-serif;font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{background:none;border:1px solid var(--line);color:var(--muted);font:500 12px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:9px 16px;border-radius:999px;cursor:pointer;transition:all .2s}
+.filters button:hover{color:var(--fg);border-color:var(--muted)}
+.filters button.active{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+.gallery{columns:3;column-gap:var(--gap)}
+.tile{break-inside:avoid;margin-bottom:var(--gap);position:relative;overflow:hidden;cursor:zoom-in;background:#1a1a1a}
+.tile img{width:100%;height:auto;transition:transform .6s ease,opacity .4s ease;opacity:0}
+.tile img.loaded{opacity:1}
+.tile:hover img{transform:scale(1.03)}
+.tile .cap{position:absolute;left:0;right:0;bottom:0;padding:16px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(transparent,rgba(0,0,0,.7));opacity:0;transition:opacity .3s}
+.tile:hover .cap{opacity:1}
+.tile.hide{display:none}
+
+.about{display:grid;grid-template-columns:1fr 1.4fr;gap:6vw;padding:80px 5vw;border-top:1px solid var(--line)}
+.about h3{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(32px,4.5vw,56px);line-height:1;text-transform:uppercase;margin-top:16px}
+.about p{color:var(--muted);margin-bottom:18px;font-size:17px}
+.about p strong{color:var(--fg);font-weight:500}
+.services{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.services span{border:1px solid var(--line);padding:7px 14px;border-radius:999px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+
+.contact{padding:90px 5vw;border-top:1px solid var(--line);text-align:center}
+.contact h3{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(40px,7vw,96px);line-height:.95;text-transform:uppercase;margin:16px 0 36px}
+.contact h3 a{transition:color .2s}
+.contact h3 a:hover{color:var(--accent)}
+.contact-links{display:flex;justify-content:center;gap:32px;flex-wrap:wrap;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.contact-links a:hover{color:var(--accent)}
+
+footer{padding:28px 5vw;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+
+.lightbox{position:fixed;inset:0;z-index:100;background:rgba(8,8,8,.97);display:none;align-items:center;justify-content:center}
+.lightbox.open{display:flex}
+.lightbox img{max-width:90vw;max-height:84vh;object-fit:contain}
+.lb-btn{position:absolute;background:none;border:none;color:var(--fg);font-size:30px;cursor:pointer;padding:20px;opacity:.6;transition:opacity .2s}
+.lb-btn:hover{opacity:1}
+.lb-close{top:10px;right:16px}
+.lb-prev{left:10px;top:50%;transform:translateY(-50%)}
+.lb-next{right:10px;top:50%;transform:translateY(-50%)}
+.lb-cap{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+@media (max-width:900px){
+  .gallery{columns:2}
+  .about{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .gallery{columns:1}
+  .nav-links{gap:16px}
+  footer{flex-direction:column;gap:6px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="#" class="logo">Sol<span>.</span></a>
+  <div class="nav-links">
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="eyebrow">Photography &amp; Web</div>
+  <h1>Strength,<br><em>Motion,</em><br>Light.</h1>
+  <p>Gym portraits, movement, and editorial photography based in West Chester, PA. Available for brands, athletes, and creative projects.</p>
+</header>
+
+<section class="work" id="work">
+  <div class="work-head">
+    <h2>Selected Work</h2>
+    <div class="filters" id="filters"></div>
+  </div>
+  <div class="gallery" id="gallery"></div>
+</section>
+
+<section class="about" id="about">
+  <div>
+    <div class="section-title">About</div>
+    <h3>Shooter.<br>Builder.</h3>
+  </div>
+  <div>
+    <p>I'm <strong>Sol</strong>, a photographer and web designer. I focus on gym and fitness photography, capturing athletes, movement, and the gritty light of training spaces.</p>
+    <p>By day I build and design e-commerce sites for a group of brands, so I think about how an image works on a page, not just how it looks on its own. I built this site myself.</p>
+    <div class="services">
+      <span>Gym &amp; Fitness</span>
+      <span>Portraits</span>
+      <span>Editorial</span>
+      <span>Product</span>
+      <span>Video</span>
+      <span>Web Design</span>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="section-title">Let's work together</div>
+  <h3><a href="mailto:you@email.com">you@email.com</a></h3>
+  <div class="contact-links">
+    <a href="https://instagram.com/yourhandle" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://linkedin.com/in/yourhandle" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+</section>
+
+<footer>
+  <span>&copy; <span id="year"></span> Sol. All rights reserved.</span>
+  <span>West Chester, PA</span>
+</footer>
+
+<div class="lightbox" id="lightbox">
+  <button class="lb-btn lb-close" id="lbClose" aria-label="Close">&times;</button>
+  <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous">&#8592;</button>
+  <img id="lbImg" alt="">
+  <button class="lb-btn lb-next" id="lbNext" aria-label="Next">&#8594;</button>
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+
+<script>
+const PHOTOS = [
+  { src: "https://picsum.photos/id/1011/1200/1600", category: "Gym",       caption: "Deadlift, morning session" },
+  { src: "https://picsum.photos/id/1025/1600/1100", category: "Portraits", caption: "Coach portrait" },
+  { src: "https://picsum.photos/id/1035/1200/1500", category: "Movement",  caption: "Rope work" },
+  { src: "https://picsum.photos/id/1043/1600/1200", category: "Gym",       caption: "Rack detail" },
+  { src: "https://picsum.photos/id/1050/1200/1700", category: "Movement",  caption: "Sprint start" },
+  { src: "https://picsum.photos/id/1062/1500/1100", category: "Portraits", caption: "Between sets" },
+  { src: "https://picsum.photos/id/1074/1200/1600", category: "Gym",       caption: "Chalk" },
+  { src: "https://picsum.photos/id/1084/1600/1100", category: "Editorial", caption: "Studio test" },
+  { src: "https://picsum.photos/id/1080/1200/1500", category: "Editorial", caption: "Streetwear look" }
+];
+
+const gallery = document.getElementById("gallery");
+const filtersEl = document.getElementById("filters");
+const lb = document.getElementById("lightbox");
+const lbImg = document.getElementById("lbImg");
+const lbCap = document.getElementById("lbCap");
+let visible = [];
+let current = 0;
+
+const categories = ["All", ...new Set(PHOTOS.map(p => p.category))];
+categories.forEach((cat, i) => {
+  const b = document.createElement("button");
+  b.textContent = cat;
+  if (i === 0) b.classList.add("active");
+  b.addEventListener("click", () => {
+    filtersEl.querySelectorAll("button").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    gallery.querySelectorAll(".tile").forEach(t => {
+      t.classList.toggle("hide", cat !== "All" && t.dataset.category !== cat);
+    });
+  });
+  filtersEl.appendChild(b);
+});
+
+PHOTOS.forEach((p, i) => {
+  const tile = document.createElement("figure");
+  tile.className = "tile";
+  tile.dataset.category = p.category;
+  tile.dataset.index = i;
+  const img = document.createElement("img");
+  img.src = p.src;
+  img.alt = p.caption || p.category;
+  img.loading = "lazy";
+  img.addEventListener("load", () => img.classList.add("loaded"));
+  const cap = document.createElement("figcaption");
+  cap.className = "cap";
+  cap.textContent = p.caption || "";
+  tile.append(img, cap);
+  tile.addEventListener("click", () => openLb(i));
+  gallery.appendChild(tile);
+});
+
+function openLb(i) {
+  visible = [...gallery.querySelectorAll(".tile:not(.hide)")].map(t => +t.dataset.index);
+  current = visible.indexOf(i);
+  show();
+  lb.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function show() {
+  const p = PHOTOS[visible[current]];
+  lbImg.src = p.src;
+  lbImg.alt = p.caption || p.category;
+  lbCap.textContent = [p.caption, p.category].filter(Boolean).join("  /  ");
+}
+function step(d) {
+  current = (current + d + visible.length) % visible.length;
+  show();
+}
+function closeLb() {
+  lb.classList.remove("open");
+  document.body.style.overflow = "";
+}
+document.getElementById("lbClose").addEventListener("click", closeLb);
+document.getElementById("lbPrev").addEventListener("click", e => { e.stopPropagation(); step(-1); });
+document.getElementById("lbNext").addEventListener("click", e => { e.stopPropagation(); step(1); });
+lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
+document.addEventListener("keydown", e => {
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "Escape") closeLb();
+  if (e.key === "ArrowRight") step(1);
+  if (e.key === "ArrowLeft") step(-1);
+});
+
+document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
