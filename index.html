@@ -42,15 +42,16 @@ nav a:hover,nav a.on{color:var(--fg)}
 .filters button.active{color:var(--fg)}
 .filters sup{font-size:8px;margin-left:3px;color:var(--accent);letter-spacing:0}
 
-.gallery{padding:0 var(--pad) 120px;columns:3;column-gap:28px}
-.tile{break-inside:avoid;margin-bottom:28px;cursor:zoom-in}
+.gallery{padding:0 var(--pad) 120px;display:flex;gap:28px;align-items:flex-start}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:28px}
+.tile{cursor:zoom-in}
 .tile .frame{overflow:hidden;background:var(--bg2)}
+.tile .frame img{aspect-ratio:var(--ar)}
 .tile img{width:100%;height:auto;opacity:0;transition:opacity .8s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
 .tile img.in{opacity:1}
 .tile:hover img{transform:scale(1.015)}
 .tile figcaption{display:flex;justify-content:space-between;margin-top:10px;color:var(--dim);transition:color .3s}
 .tile:hover figcaption{color:var(--muted)}
-.tile.hide{display:none}
 
 .about{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(40px,7vw,110px);padding:110px var(--pad);border-top:1px solid var(--line)}
 .portrait{aspect-ratio:4/5;background:var(--bg2);overflow:hidden}
@@ -86,14 +87,12 @@ footer{display:flex;justify-content:space-between;gap:10px;padding:24px var(--pa
 .lb-bottom em{font-style:normal;color:var(--accent)}
 
 @media (max-width:900px){
-  .gallery{columns:2;column-gap:16px}
-  .tile{margin-bottom:20px}
+  .gallery,.col{gap:16px}
   .about,.contact{grid-template-columns:1fr}
   .portrait{max-width:380px}
   .contact > .label{margin-bottom:0}
 }
 @media (max-width:560px){
-  .gallery{columns:1}
   nav{gap:18px}
   nav .ig-nav{display:none}
   .meta{grid-template-columns:1fr}
@@ -166,15 +165,28 @@ const INSTAGRAM_HANDLE = "solraemedia";
 const CATEGORIES = ["Movement", "Lifestyle"];
 
 const PHOTOS = [
-  { src: "https://picsum.photos/id/1035/1200/1500", category: "Movement",  caption: "Rope work" },
-  { src: "https://picsum.photos/id/1025/1600/1100", category: "Lifestyle", caption: "Coach" },
-  { src: "https://picsum.photos/id/1011/1200/1600", category: "Lifestyle", caption: "Window light" },
-  { src: "https://picsum.photos/id/1050/1200/1700", category: "Movement",  caption: "Sprint start" },
-  { src: "https://picsum.photos/id/1060/1600/1200", category: "Lifestyle", caption: "Pour over" },
-  { src: "https://picsum.photos/id/1074/1200/1600", category: "Movement",  caption: "Chalk" },
-  { src: "https://picsum.photos/id/1027/1200/1500", category: "Lifestyle", caption: "Studio" },
-  { src: "https://picsum.photos/id/1069/1200/1600", category: "Lifestyle", caption: "Texture study" },
-  { src: "https://picsum.photos/id/1080/1600/1100", category: "Lifestyle", caption: "Still life" }
+  { src: "images/movement-01-scorpion.jpg",            category: "Movement",  caption: "Scorpion hold",           w: 1429, h: 2000 },
+  { src: "images/lifestyle-01-pool-shot.jpg",          category: "Lifestyle", caption: "Lining it up",            w: 2000, h: 1429 },
+  { src: "images/movement-02-back-flex.jpg",           category: "Movement",  caption: "Back day",                w: 1429, h: 2000 },
+  { src: "images/movement-03-spotted-handstand.jpg",   category: "Movement",  caption: "Spotted",                 w: 1429, h: 2000 },
+  { src: "images/lifestyle-02-heels-and-sneakers.jpg", category: "Lifestyle", caption: "Stage to street",         w: 1429, h: 2000 },
+  { src: "images/movement-04-lat-pulldown.jpg",        category: "Movement",  caption: "Pull",                    w: 2000, h: 1429 },
+  { src: "images/lifestyle-03-gym-bag.jpg",            category: "Lifestyle", caption: "Put in the work",         w: 2000, h: 1429 },
+  { src: "images/movement-05-handstand.jpg",           category: "Movement",  caption: "Mid air",                 w: 1124, h: 2000 },
+  { src: "images/lifestyle-04-pool-break.jpg",         category: "Lifestyle", caption: "Break",                   w: 1429, h: 2000 },
+  { src: "images/movement-06-between-sets.jpg",        category: "Movement",  caption: "Between sets",            w: 1429, h: 2000 },
+  { src: "images/lifestyle-05-king-gym-flag.jpg",      category: "Lifestyle", caption: "King Gym",                w: 2000, h: 1333 },
+  { src: "images/movement-07-bench-press.jpg",         category: "Movement",  caption: "Reflection",              w: 1429, h: 2000 },
+  { src: "images/lifestyle-06-usa-plate.jpg",          category: "Lifestyle", caption: "Made in USA",             w: 2000, h: 1429 },
+  { src: "images/movement-08-last-rep.jpg",            category: "Movement",  caption: "Last rep",                w: 1429, h: 2000 },
+  { src: "images/lifestyle-07-graffiti-mural.jpg",     category: "Lifestyle", caption: "Passing through",         w: 1429, h: 2000 },
+  { src: "images/movement-09-grip.jpg",                category: "Movement",  caption: "Grip",                    w: 1500, h: 2000 },
+  { src: "images/lifestyle-08-king-gym-color.jpg",     category: "Lifestyle", caption: "After hours",             w: 2000, h: 1429 },
+  { src: "images/lifestyle-09-graffiti-bar.jpg",       category: "Lifestyle", caption: "Open bar",                w: 2000, h: 1429 },
+  { src: "images/lifestyle-10-hide-and-seek.jpg",      category: "Lifestyle", caption: "Hide and seek",           w: 2000, h: 1429 },
+  { src: "images/lifestyle-11-family-portrait.jpg",    category: "Lifestyle", caption: "Family",                  w: 2000, h: 1429 },
+  { src: "images/lifestyle-12-front-door.jpg",         category: "Lifestyle", caption: "Front door",              w: 1429, h: 2000 },
+  { src: "images/lifestyle-13-christmas-tree.jpg",     category: "Lifestyle", caption: "Tree day",                w: 2000, h: 1429 }
 ];
 
 document.querySelectorAll(".ig-link").forEach(a => a.href = "https://instagram.com/" + INSTAGRAM_HANDLE);
@@ -191,12 +203,13 @@ cats.forEach((cat, i) => {
   b.addEventListener("click", () => {
     filtersEl.querySelectorAll("button").forEach(x => x.classList.remove("active"));
     b.classList.add("active");
-    gallery.querySelectorAll(".tile").forEach(t => t.classList.toggle("hide", cat !== "All" && t.dataset.category !== cat));
+    currentCat = cat;
+    layout(true);
   });
   filtersEl.appendChild(b);
 });
 
-PHOTOS.forEach((p, i) => {
+const tiles = PHOTOS.map((p, i) => {
   const fig = document.createElement("figure");
   fig.className = "tile";
   fig.dataset.category = p.category;
@@ -206,7 +219,10 @@ PHOTOS.forEach((p, i) => {
   const img = document.createElement("img");
   img.src = p.src;
   img.alt = p.caption || p.category;
-  img.loading = "lazy";
+  img.loading = i < 6 ? "eager" : "lazy";
+  img.width = p.w;
+  img.height = p.h;
+  img.style.setProperty("--ar", p.w + " / " + p.h);
   img.addEventListener("load", () => img.classList.add("in"));
   if (img.complete) img.classList.add("in");
   frame.appendChild(img);
@@ -215,8 +231,30 @@ PHOTOS.forEach((p, i) => {
   cap.innerHTML = "<span>" + (p.caption || "") + "</span><span>" + p.category + "</span>";
   fig.append(frame, cap);
   fig.addEventListener("click", () => openLb(i));
-  gallery.appendChild(fig);
+  return fig;
 });
+
+let currentCat = "All";
+let lastCols = 0;
+function colCount(){ return window.innerWidth <= 560 ? 1 : window.innerWidth <= 900 ? 2 : 3; }
+function layout(force){
+  const n = colCount();
+  if (!force && n === lastCols) return;
+  lastCols = n;
+  gallery.innerHTML = "";
+  const cols = [], heights = [];
+  for (let c = 0; c < n; c++) { const d = document.createElement("div"); d.className = "col"; gallery.appendChild(d); cols.push(d); heights.push(0); }
+  tiles.forEach((t, i) => {
+    const p = PHOTOS[i];
+    if (currentCat !== "All" && p.category !== currentCat) return;
+    let k = 0;
+    for (let c = 1; c < n; c++) if (heights[c] < heights[k] - 0.05) k = c;
+    cols[k].appendChild(t);
+    heights[k] += p.h / p.w + 0.08;
+  });
+}
+layout(true);
+window.addEventListener("resize", () => layout(false));
 
 const navLinks = document.querySelectorAll("nav a[href^='#']");
 const sections = ["work", "about", "contact"].map(id => document.getElementById(id));
@@ -232,7 +270,7 @@ const lbCap = document.getElementById("lbCap");
 const lbCount = document.getElementById("lbCount");
 let visible = [], cur = 0;
 function openLb(i){
-  visible = [...gallery.querySelectorAll(".tile:not(.hide)")].map(t => +t.dataset.index);
+  visible = PHOTOS.map((p, k) => k).filter(k => currentCat === "All" || PHOTOS[k].category === currentCat);
   cur = visible.indexOf(i);
   show();
   lb.classList.add("open");
