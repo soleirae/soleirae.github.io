@@ -37,7 +37,7 @@ body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;op
 .hero-inner{position:relative;width:100%;padding:0 5vw 10vh}
 .eyebrow{font-size:11px;font-weight:400;letter-spacing:.42em;text-transform:uppercase;color:var(--accent);margin-bottom:26px;display:flex;align-items:center;gap:16px}
 .eyebrow::before{content:"";width:40px;height:1px;background:var(--accent)}
-.hero h1{font-weight:200;font-size:clamp(44px,8vw,128px);line-height:.95;letter-spacing:-.01em;text-transform:uppercase}
+.hero h1{font-weight:200;font-size:clamp(52px,10.5vw,168px);line-height:.95;letter-spacing:-.01em;text-transform:uppercase}
 .hero h1 span{display:block;color:var(--muted)}
 .hero-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-top:44px;padding-top:24px;border-top:1px solid var(--line)}
 .hero-foot p{max-width:440px;color:var(--muted);font-size:15px}
@@ -194,15 +194,15 @@ footer{display:flex;justify-content:space-between;gap:10px;padding:28px 5vw;bord
 const INSTAGRAM_HANDLE = "solraemedia";
 
 const PHOTOS = [
-  { src: "https://picsum.photos/id/1025/1600/1100", category: "Portraits", caption: "Coach" },
+  { src: "https://picsum.photos/id/1025/1600/1100", category: "Lifestyle", caption: "Coach" },
   { src: "https://picsum.photos/id/1035/1200/1500", category: "Movement",  caption: "Rope work" },
-  { src: "https://picsum.photos/id/1011/1200/1600", category: "Portraits", caption: "Window light" },
-  { src: "https://picsum.photos/id/1060/1600/1200", category: "Product",   caption: "Pour over" },
+  { src: "https://picsum.photos/id/1011/1200/1600", category: "Lifestyle", caption: "Window light" },
+  { src: "https://picsum.photos/id/1060/1600/1200", category: "Lifestyle", caption: "Pour over" },
   { src: "https://picsum.photos/id/1050/1200/1700", category: "Movement",  caption: "Sprint start" },
-  { src: "https://picsum.photos/id/1027/1200/1500", category: "Portraits", caption: "Studio" },
-  { src: "https://picsum.photos/id/1069/1200/1600", category: "Product",   caption: "Texture study" },
+  { src: "https://picsum.photos/id/1027/1200/1500", category: "Lifestyle", caption: "Studio" },
+  { src: "https://picsum.photos/id/1069/1200/1600", category: "Lifestyle", caption: "Texture study" },
   { src: "https://picsum.photos/id/1074/1200/1600", category: "Movement",  caption: "Chalk" },
-  { src: "https://picsum.photos/id/1080/1600/1100", category: "Product",   caption: "Still life" }
+  { src: "https://picsum.photos/id/1080/1600/1100", category: "Lifestyle", caption: "Still life" }
 ];
 
 document.querySelectorAll(".ig-link").forEach(a => {
@@ -215,7 +215,8 @@ window.addEventListener("scroll", () => nav.classList.toggle("scrolled", window.
 
 const gallery = document.getElementById("gallery");
 const filtersEl = document.getElementById("filters");
-const cats = ["All", ...new Set(PHOTOS.map(p => p.category))];
+const CATEGORIES = ["Movement", "Lifestyle"];
+const cats = ["All", ...CATEGORIES.filter(c => PHOTOS.some(p => p.category === c)), ...new Set(PHOTOS.map(p => p.category).filter(c => !CATEGORIES.includes(c)))];
 cats.forEach((cat, i) => {
   const b = document.createElement("button");
   const n = cat === "All" ? PHOTOS.length : PHOTOS.filter(p => p.category === cat).length;
