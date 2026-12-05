@@ -68,6 +68,22 @@ nav a:hover,nav a.on{color:var(--fg)}
 .contact-links{display:flex;flex-direction:column;gap:12px;font-size:18px;font-weight:300;letter-spacing:.03em}
 .contact-links a{width:fit-content;border-bottom:1px solid var(--line);padding-bottom:3px;transition:color .25s,border-color .25s}
 .contact-links a:hover{color:var(--accent);border-color:var(--accent)}
+.contact-form{display:flex;flex-direction:column;gap:22px;max-width:560px;margin-bottom:40px}
+.field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{color:var(--muted)}
+.field input,.field textarea{font:inherit;font-size:15px;color:var(--fg);background:transparent;border:none;border-bottom:1px solid rgba(230,227,222,.2);padding:8px 0;border-radius:0;outline:none;transition:border-color .25s}
+.field textarea{resize:vertical;min-height:110px}
+.field input:focus,.field textarea:focus{border-color:var(--accent)}
+.field.invalid input,.field.invalid textarea{border-color:#d98a7a}
+.botcheck{display:none}
+.form-foot{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.form-foot button{background:none;border:1px solid var(--accent);color:var(--fg);padding:14px 26px;cursor:pointer;transition:background .25s,color .25s}
+.form-foot button:hover{background:var(--accent);color:var(--bg)}
+.form-foot button:disabled{opacity:.5;cursor:default}
+.form-status{font-size:14px;color:var(--muted)}
+.form-status.ok{color:var(--accent)}
+.form-status.err{color:#d98a7a}
 
 footer{display:flex;justify-content:space-between;gap:10px;padding:24px var(--pad);border-top:1px solid var(--line);color:var(--dim)}
 
@@ -93,6 +109,7 @@ footer{display:flex;justify-content:space-between;gap:10px;padding:24px var(--pa
   nav{gap:18px}
   nav .ig-nav{display:none}
   .meta{grid-template-columns:1fr}
+  .field-row{grid-template-columns:1fr}
   footer{flex-direction:column}
 }
 </style>
@@ -133,8 +150,31 @@ footer{display:flex;justify-content:space-between;gap:10px;padding:24px var(--pa
   <div class="label small">Contact</div>
   <div class="contact-body">
     <p>For bookings, collaborations, or just to say hello.</p>
+    <form class="contact-form" id="contactForm" novalidate>
+      <input type="hidden" name="access_key" value="547410e3-5f46-4656-97b3-53c6ab953a6e">
+      <input type="hidden" name="subject" value="New message from your portfolio">
+      <input type="hidden" name="from_name" value="Solraemedia Portfolio">
+      <input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off">
+      <div class="field-row">
+        <div class="field">
+          <label for="cfName" class="small">Name</label>
+          <input id="cfName" name="name" type="text" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="cfEmail" class="small">Email</label>
+          <input id="cfEmail" name="email" type="email" autocomplete="email" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="cfMessage" class="small">Message</label>
+        <textarea id="cfMessage" name="message" rows="5" required></textarea>
+      </div>
+      <div class="form-foot">
+        <button type="submit" class="small" id="cfSubmit">Send message</button>
+        <span class="form-status" id="cfStatus" role="status" aria-live="polite"></span>
+      </div>
+    </form>
     <div class="contact-links">
-      <a href="mailto:solraemedia@gmail.com">solraemedia@gmail.com</a>
       <a class="ig-link ig-handle" href="#" target="_blank" rel="noopener"></a>
     </div>
   </div>
@@ -142,7 +182,7 @@ footer{display:flex;justify-content:space-between;gap:10px;padding:24px var(--pa
 
 <footer class="small">
   <span>&copy; <span id="year"></span> Solraemedia</span>
-  <span>Manual Mode</span>
+  <span>Photography</span>
 </footer>
 
 <div class="lightbox" id="lightbox">
@@ -286,6 +326,43 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowRight") step(1);
   if (e.key === "ArrowLeft") step(-1);
 });
+
+const form = document.getElementById("contactForm");
+const cfStatus = document.getElementById("cfStatus");
+const cfSubmit = document.getElementById("cfSubmit");
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  let ok = true;
+  form.querySelectorAll("[required]").forEach(el => {
+    const bad = !el.value.trim() || (el.type === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value.trim()));
+    el.closest(".field").classList.toggle("invalid", bad);
+    if (bad) ok = false;
+  });
+  cfStatus.className = "form-status";
+  if (!ok) { cfStatus.classList.add("err"); cfStatus.textContent = "Please fill in your name, a valid email, and a message."; return; }
+  cfSubmit.disabled = true;
+  cfStatus.textContent = "Sending...";
+  try {
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      form.reset();
+      cfStatus.classList.add("ok");
+      cfStatus.textContent = "Thanks, your message was sent. I'll be in touch soon.";
+    } else {
+      throw new Error(data.message || "Failed");
+    }
+  } catch (err) {
+    cfStatus.classList.add("err");
+    cfStatus.textContent = "Something went wrong. Please try again, or message me on Instagram.";
+  }
+  cfSubmit.disabled = false;
+});
+form.querySelectorAll("[required]").forEach(el => el.addEventListener("input", () => el.closest(".field").classList.remove("invalid")));
 
 document.getElementById("year").textContent = new Date().getFullYear();
 </script>
